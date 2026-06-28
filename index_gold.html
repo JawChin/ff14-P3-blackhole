@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>八方向工具</title>
+<style>
+body{margin:0;background:#171717;color:#fff;font-family:Arial}
+.wrap{display:flex;padding:20px;gap:24px}
+.left{width:240px;background:#262626;border:2px solid #9b7b36;border-radius:12px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+button{padding:10px;font-size:18px;background:#333;color:#fff;border:1px solid #555;border-radius:8px;cursor:pointer}
+button.active{background:#d6af4b;color:#000}
+svg{width:700px;height:700px}
+.outer{fill:#fff;font-size:32px;font-weight:bold;text-anchor:middle;dominant-baseline:middle}
+.dot{fill:#d4af37;stroke:#111;stroke-width:2.5}
+.num{fill:#000;font-size:18px;font-weight:bold;text-anchor:middle;dominant-baseline:middle}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="left">
+<h2>起點</h2>
+<div class="grid" id="starts"></div>
+<h2>方向</h2>
+<div class="grid">
+<button id="cw" class="active">順時針</button>
+<button id="ccw">逆時針</button>
+</div>
+</div>
+
+<svg viewBox="0 0 700 700">
+<circle cx="350" cy="350" r="250" fill="none" stroke="#9b7b36" stroke-width="3"/>
+
+<g id="outer"></g>
+<g id="dots"></g>
+</svg>
+</div>
+
+<script>
+const dirs=["A","2","B","3","C","4","D","1"];
+const outerAngles=[-90,-45,0,45,90,135,180,225];
+const midAngles=[-67.5,-112.5,-157.5,157.5,112.5,67.5,22.5,-22.5];
+const cx=350,cy=350,rOuter=270,rMid=210;
+const outer=document.getElementById("outer");
+outerAngles.forEach((a,i)=>{
+ const rad=a*Math.PI/180;
+ const t=document.createElementNS("http://www.w3.org/2000/svg","text");
+ t.setAttribute("class","outer");
+ t.setAttribute("x",cx+Math.cos(rad)*rOuter);
+ t.setAttribute("y",cy+Math.sin(rad)*rOuter);
+ t.textContent=dirs[i];
+ outer.appendChild(t);
+});
+const dots=[],g=document.getElementById("dots");
+for(let i=0;i<8;i++){
+ const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+ c.setAttribute("class","dot"); c.setAttribute("r",16);
+ const t=document.createElementNS("http://www.w3.org/2000/svg","text");
+ t.setAttribute("class","num"); t.textContent=i+1;
+ g.appendChild(c); g.appendChild(t);
+ dots.push({c,t});
+}
+let startIndex=0,clockwise=true;
+
+function getOrder(){
+ const order=[];
+ for(let i=0;i<8;i++){
+   order.push(clockwise ? (startIndex+i)%8 : (startIndex-i+8)%8);
+ }
+ return order;
+}
+
+function render(){
+ const order=getOrder();
+ for(let i=0;i<8;i++){
+  const ang=midAngles[order[i]]*Math.PI/180;
+  const x=cx+Math.cos(ang)*rMid;
+  const y=cy+Math.sin(ang)*rMid;
+  dots[i].c.setAttribute("cx",x);
+  dots[i].c.setAttribute("cy",y);
+  dots[i].t.setAttribute("x",x);
+  dots[i].t.setAttribute("y",y+1);
+ }
+}
+const starts=document.getElementById("starts");
+dirs.forEach((d,i)=>{
+ const b=document.createElement("button");
+ b.textContent=d;
+ if(i===0)b.classList.add("active");
+ b.onclick=()=>{
+  document.querySelectorAll("#starts button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  startIndex=i;
+  render();
+ };
+ starts.appendChild(b);
+});
+document.getElementById("cw").onclick=()=>{clockwise=true;cw.classList.add("active");ccw.classList.remove("active");render();}
+document.getElementById("ccw").onclick=()=>{clockwise=false;ccw.classList.add("active");cw.classList.remove("active");render();}
+render();
+</script>
+</body>
+</html>
